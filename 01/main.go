@@ -25,13 +25,14 @@ func main() {
 	freqs := make(map[string]int)
 
 	for fileScanner.Scan() {
-		freqs[fileScanner.Text()] += 1
+		content := fileScanner.Text()
+		freqs[content] += 1
 	}
 	if err := fileScanner.Err(); err != nil {
 		panic(err)
 	}
 
-	entries := make([]Entry, len(freqs))
+	entries := make([]Entry, 0, len(freqs))
 	for k := range freqs {
 		entry := Entry{
 			key: k,
@@ -40,7 +41,9 @@ func main() {
 		entries = append(entries, entry)
 	}
 
-	slices.SortFunc(entries, func(a, b Entry) int {return b.value - a.value})
+	slices.SortFunc(entries, func(a, b Entry) int {return a.value - b.value})
+
+	fmt.Println(entries[:10])
 
 	num1, err := strconv.Atoi(entries[0].key) 
 	if err != nil {
